@@ -625,6 +625,7 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
   gap: 10px;
   width: 100%;
   min-height: 62px;
+  padding: 14px;
   border: 1.5px dashed var(--border-strong);
   background: transparent;
   color: var(--accent);
@@ -700,18 +701,17 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
   height: 8px;
   border-radius: 50%;
   background: var(--accent-2);
+  box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .live-pill .radar::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: -5px;
   border-radius: 50%;
   border: 2px solid var(--accent-2);
-  animation: ping 1.8s ease-out infinite;
+  opacity: .35;
 }
-
-@keyframes ping { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
 
 .search-wrap { flex: 1; min-width: 150px; max-width: 340px; position: relative; }
 
@@ -819,11 +819,10 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
   border-radius: 50%;
   background: var(--accent-2);
   box-shadow: 0 0 0 4px var(--accent-soft);
-  animation: pulse 2.2s ease infinite;
   display: inline-block;
 }
 
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); } 50% { box-shadow: 0 0 0 8px transparent; } }
+.waiting .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 4px var(--accent-soft); }
 
 .empty {
   flex: 1;
@@ -840,32 +839,30 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid var(--accent);
-  opacity: 0;
-  animation: ring 2.6s ease-out infinite;
+  border: 2px solid var(--border-strong);
+  opacity: .8;
 }
-.radar-rings span:nth-child(2) { animation-delay: .85s; }
-.radar-rings span:nth-child(3) { animation-delay: 1.7s; }
+.radar-rings span:nth-child(2) { inset: -14px; opacity: .5; }
+.radar-rings span:nth-child(3) { inset: -28px; opacity: .25; }
 .radar-rings .core {
   position: absolute;
   inset: 38px;
   border: none;
   background: var(--grad);
   box-shadow: var(--glow);
-  animation: none;
   opacity: 1;
   display: grid;
   place-items: center;
   font-size: 1.3rem;
+  color: #032113;
 }
 
-@keyframes ring { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(1.15); opacity: 0; } }
+html[data-theme="light"] .radar-rings .core { color: #f2fff7; }
 
 .empty h3 { font-size: 1.15rem; color: var(--text); margin-bottom: 6px; letter-spacing: -.3px; }
 .empty p { font-size: .9rem; max-width: 340px; line-height: 1.55; }
 
 .waiting { display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; font-size: .85rem; font-weight: 600; color: var(--accent); }
-.waiting .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); animation: pulse 1.6s ease infinite; }
 
 .pager {
   display: flex;
@@ -954,12 +951,14 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
 
 .viewer-body { flex: 1; overflow: auto; padding: 18px 20px; }
 
+/* message content always renders as light "paper" so emails stay readable in dark mode */
 .viewer-body iframe {
   width: 100%;
   min-height: 60vh;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: #fff;
+  color-scheme: only light;
 }
 
 .viewer-body pre {
@@ -968,8 +967,9 @@ html[data-theme="light"] .acc-avatar { color: #f2fff7; }
   font-family: var(--font);
   font-size: .95rem;
   line-height: 1.65;
-  background: var(--panel-2);
-  border: 1px solid var(--border);
+  background: #fdfdfd;
+  color: #16211b;
+  border: 1px solid #dfe8e3;
   border-radius: var(--r-md);
   padding: 18px;
 }

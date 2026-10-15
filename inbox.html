@@ -21,7 +21,7 @@
     </a>
     <span class="spacer"></span>
     <button class="btn btn-sm btn-ghost" id="refreshBtn" title="Refresh inbox">↻ Refresh</button>
-    <a class="btn btn-sm btn-primary" href="index.html">+ New</a>
+    <button class="btn btn-sm btn-primary" id="newBtn">+ New</button>
     <button class="btn btn-icon btn-ghost" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
     <div style="position:relative">
       <button class="btn btn-sm btn-ghost" id="acctBtn" title="Account menu">Account ▾</button>
@@ -45,7 +45,7 @@
       </div>
       <div class="account-list" id="accountList"></div>
       <div class="account-list" style="flex:none;padding-top:0">
-        <a class="add-inbox" href="index.html"><span class="plus">+</span> New inbox</a>
+        <button class="add-inbox" type="button" id="newBtn2"><span class="plus">+</span> New inbox</button>
       </div>
       <div class="sidebar-foot">
         <div class="hint">Inboxes are saved on this device — click one to switch, ✎ to rename.</div>
@@ -104,6 +104,40 @@
       <button class="btn btn-sm btn-danger" id="delMsg">Delete</button>
     </div>
   </aside>
+
+  <div class="modal" id="newInboxModal">
+    <div class="dialog">
+      <h3>Create a new inbox</h3>
+      <p>Another permanent address — you stay right here.</p>
+      <form id="newInboxForm" autocomplete="off">
+        <div class="field">
+          <label for="nLabel">Inbox name</label>
+          <input class="input" id="nLabel" type="text" maxlength="40" placeholder="e.g. Work, Gaming, Spam shield">
+        </div>
+        <div class="field">
+          <label for="nUser">Email address</label>
+          <div class="input-wrap">
+            <input class="input" id="nUser" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,}" placeholder="coolname" required>
+            <select class="input" id="nDomain" required>
+              <option value="">Loading domains…</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="nPass">Password</label>
+          <div class="reveal-wrap">
+            <input class="input" id="nPass" type="password" minlength="6" maxlength="72" placeholder="At least 6 characters" required>
+            <button type="button" class="eye" id="nEye" aria-label="Show password">👁</button>
+          </div>
+          <div class="hint">Permanent mailbox — never expires.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="nCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="nCreate">Create inbox →</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/store.js"></script>
   <script src="js/api.js"></script>

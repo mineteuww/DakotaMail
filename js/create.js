@@ -4,6 +4,12 @@
 
   Store.initTheme();
 
+  /* this browser already has mailboxes — go straight to the inbox */
+  if (Store.all().length) {
+    window.location.replace('inbox.html');
+    return;
+  }
+
   var form = document.getElementById('createForm');
   var domainSel = document.getElementById('domain');
   var username = document.getElementById('username');

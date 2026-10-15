@@ -606,6 +606,123 @@
     }
   });
 
+  /* ---------- new inbox modal (create without leaving the inbox) ---------- */
+  var newModal = document.getElementById('newInboxModal');
+  var newForm = document.getElementById('newInboxForm');
+  var nUser = document.getElementById('nUser');
+  var nPass = document.getElementById('nPass');
+  var nDomain = document.getElementById('nDomain');
+  var nLabel = document.getElementById('nLabel');
+  var nCreate = document.getElementById('nCreate');
+  var nDomainsReady = false;
+
+  function openNewInbox() {
+    newModal.classList.add('show');
+    if (!nDomainsReady) loadModalDomains();
+    setTimeout(function () { nUser.focus(); }, 140);
+  }
+
+  function closeNewInbox() {
+    newModal.classList.remove('show');
+    newForm.reset();
+    nPass.type = 'password';
+    document.getElementById('nEye').textContent = '👁';
+    nCreate.disabled = false;
+    nCreate.innerHTML = 'Create inbox →';
+  }
+
+  async function loadModalDomains() {
+    try {
+      var data = await Api.listDomains();
+      var members = ((data && data['hydra:member']) || []).filter(function (d) {
+        return d && d.domain && d.isVerified !== false;
+      });
+      if (!members.length) throw new Error('No domains returned');
+      nDomain.innerHTML = '';
+      members.forEach(function (d) {
+        var o = document.createElement('option');
+        o.value = d.domain;
+        o.textContent = '@' + d.domain;
+        nDomain.appendChild(o);
+      });
+      var hasMain = members.some(function (d) { return d.domain === 'duckmail.sbs'; });
+      if (hasMain) nDomain.value = 'duckmail.sbs';
+      nDomainsReady = true;
+    } catch (e) {
+      nDomain.innerHTML = '<option value="">Failed — close and retry</option>';
+      nDomainsReady = false;
+    }
+  }
+
+  document.getElementById('newBtn').addEventListener('click', openNewInbox);
+  document.getElementById('newBtn2').addEventListener('click', openNewInbox);
+  document.getElementById('nCancel').addEventListener('click', closeNewInbox);
+  newModal.addEventListener('click', function (e) { if (e.target === newModal) closeNewInbox(); });
+
+  document.getElementById('nEye').addEventListener('click', function () {
+    var show = nPass.type === 'password';
+    nPass.type = show ? 'text' : 'password';
+    document.getElementById('nEye').textContent = show ? '🙈' : '👁';
+  });
+
+  nUser.addEventListener('input', function () {
+    nUser.value = nUser.value.replace(/[^A-Za-z0-9._-]/g, '').toLowerCase();
+  });
+
+  newForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var user = nUser.value.trim();
+    var domain = nDomain.value;
+    var pass = nPass.value;
+    var label = nLabel.value.trim();
+
+    if (user.length < 3) { UI.toast('Username needs at least 3 characters', 'err'); return; }
+    if (pass.length < 6) { UI.toast('Password needs at least 6 characters', 'err'); return; }
+    if (!domain) { UI.toast('Pick a domain', 'err'); return; }
+
+    var address = user + '@' + domain;
+    nCreate.disabled = true;
+    nCreate.innerHTML = '<span class="spin"></span> Creating…';
+
+    try {
+      await Api.createAccount(address, pass, 0);
+      var session = await Api.getToken(address, pass);
+      var accountId = session.id || '';
+      try {
+        var me = await Api.me(session.token);
+        accountId = me.id || accountId;
+      } catch (ignored) { /* optional */ }
+
+      Store.add({
+        address: address,
+        password: pass,
+        token: session.token,
+        accountId: accountId,
+        label: label || Store.defaultLabel(address)
+      });
+
+      account = Store.active();
+      state.page = 1;
+      state.filter = '';
+      state.sig = '';
+      state.seenIds = {};
+      state.selectedId = null;
+      state.currentDetail = null;
+      els.search.value = '';
+      els.msgList.scrollTop = 0;
+      closeViewer();
+      closeNewInbox();
+      renderAccounts();
+      renderHeader();
+      loadMessages(true);
+      UI.toast('Created ' + address);
+    } catch (err) {
+      nCreate.disabled = false;
+      nCreate.innerHTML = 'Create inbox →';
+      UI.toast(Api.friendly(err), 'err');
+    }
+  });
+
   /* ---------- mobile sidebar ---------- */
   els.menuBtn.addEventListener('click', function (e) {
     e.stopPropagation();
