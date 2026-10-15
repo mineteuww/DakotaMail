@@ -20,6 +20,20 @@
     return err.message || ('Error ' + err.status);
   }
 
+  /* Proxy URL builder: /api/mail?path=<path>&<query> (server = api/mail.js) */
+  function buildUrl(path) {
+    var p = String(path || '').replace(/^\/+/, '');
+    var qs = '';
+    var qi = p.indexOf('?');
+    if (qi >= 0) {
+      qs = p.slice(qi + 1);
+      p = p.slice(0, qi);
+    }
+    var url = '/api/mail?path=' + encodeURIComponent(p);
+    if (qs) url += '&' + qs;
+    return url;
+  }
+
   async function request(path, opts) {
     opts = opts || {};
     var method = (opts.method || 'GET').toUpperCase();
@@ -27,7 +41,7 @@
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.token) headers['Authorization'] = 'Bearer ' + opts.token;
 
-    var url = '/api/' + String(path || '').replace(/^\/+/, '');
+    var url = buildUrl(path);
     var res;
     try {
       res = await fetch(url, {
@@ -108,7 +122,7 @@
     download: async function (path, token, filename) {
       var headers = {};
       if (token) headers['Authorization'] = 'Bearer ' + token;
-      var res = await fetch('/api/' + String(path || '').replace(/^\/+/, ''), { headers: headers });
+      var res = await fetch(buildUrl(path), { headers: headers });
       if (!res.ok) throw new ApiError('Download failed (' + res.status + ')', res.status, null);
       var blob = await res.blob();
       var a = document.createElement('a');
