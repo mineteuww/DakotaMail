@@ -59,7 +59,8 @@ npx vercel dev            # serves the site + the proxy on http://localhost:3000
 | `index.html` | Create a new permanent mailbox (inbox name, username, domain, password) |
 | `login.html` | Sign in with an existing address + password (works on any device) |
 | `inbox.html` | Mailbox: list, viewer, code copy, account switcher, settings |
-| `api/[...path].js` | Vercel function forwarding `/api/<path>` → `https://api.duckmail.sbs/<path>` |
+| `api/mail.js` | Vercel function forwarding `/api/mail?path=<path>` → `https://api.duckmail.sbs/<path>` |
+| `api/[...path].js` | Compatibility route so direct links like `/api/domains` also work |
 
 Flow: `POST /accounts` (with `expiresIn: 0`) → `POST /token` → session saved in `localStorage` → `GET /messages` polled every 3 seconds while the tab is visible.
 
