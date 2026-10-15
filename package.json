@@ -1,0 +1,9 @@
+{
+  "name": "dakotamail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DakotaMail — permanent email addresses powered by the DuckMail API",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

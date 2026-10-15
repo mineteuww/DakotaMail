@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inbox — DakotaMail</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M14 22h36v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22z' fill='%23052e16'/%3E%3Cpath d='M14 22l18 14 18-14' fill='none' stroke='%2386efac' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="btn btn-icon btn-ghost hamburger" id="menuBtn" aria-label="Open inbox list">☰</button>
+    <a class="brand" href="inbox.html">
+      <span class="logo">D</span>
+      <span>Dakota<span class="dot">Mail</span></span>
+    </a>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-ghost" id="refreshBtn" title="Refresh inbox">↻ Refresh</button>
+    <a class="btn btn-sm btn-primary" href="index.html">+ New</a>
+    <button class="btn btn-icon btn-ghost" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    <div style="position:relative">
+      <button class="btn btn-sm btn-ghost" id="acctBtn" title="Account menu">Account ▾</button>
+      <div class="menu" id="acctMenu" hidden>
+        <button id="mCopyAddr">Copy address</button>
+        <button id="mCopyPass">Copy password</button>
+        <button id="mShowPass">Show password</button>
+        <button id="mRename">Rename inbox</button>
+        <button id="mSignIn">Sign in another inbox</button>
+        <button id="mLogout" class="danger">Remove from this device</button>
+        <button id="mDelete" class="danger">Delete mailbox permanently</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="inbox-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <h2>Your inboxes</h2>
+        <a class="btn btn-sm btn-primary" href="index.html">+ Add</a>
+      </div>
+      <div class="account-list" id="accountList"></div>
+      <div class="sidebar-foot">
+        <div class="hint" style="text-align:center">Inboxes are saved on this device.<br>Click a name to switch — ✎ to rename.</div>
+      </div>
+    </aside>
+
+    <section class="main-pane">
+      <div class="mail-head">
+        <button class="addr-pill" id="addrPill" title="Copy address">
+          <span id="addrText">—</span> <span style="color:var(--accent)">⧉</span>
+        </button>
+        <input class="search" id="searchInput" type="search" placeholder="Search subject or sender…">
+        <span class="hint" id="pollInfo" style="margin:0"></span>
+      </div>
+
+      <div class="banner" id="authBanner">
+        <span id="authBannerText">Session expired.</span>
+        <a class="btn btn-sm btn-danger" href="login.html">Sign in again</a>
+      </div>
+
+      <div class="msg-list" id="msgList"></div>
+
+      <div class="pager" id="pager" hidden>
+        <button class="btn btn-sm btn-ghost" id="prevPage">← Prev</button>
+        <span id="pageInfo">Page 1</span>
+        <button class="btn btn-sm btn-ghost" id="nextPage">Next →</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="viewer" id="viewer" aria-hidden="true">
+    <div class="viewer-head">
+      <button class="btn btn-icon btn-ghost" id="closeViewer" aria-label="Close message">←</button>
+      <div class="title">
+        <h3 id="vSubject">Message</h3>
+        <div class="sub" id="vSub"></div>
+      </div>
+    </div>
+    <div class="code-banner" id="codeBanner" hidden>
+      <span class="code" id="codeText"></span>
+      <button class="btn btn-sm btn-primary" id="copyCode">Copy code</button>
+    </div>
+    <div class="viewer-body" id="vBody"></div>
+    <div class="viewer-foot">
+      <button class="btn btn-sm" id="copyBody">Copy body</button>
+      <button class="btn btn-sm" id="viewSource">View source</button>
+      <span class="spacer"></span>
+      <button class="btn btn-sm btn-danger" id="delMsg">Delete</button>
+    </div>
+  </aside>
+
+  <script src="js/store.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/inbox.js"></script>
+</body>
+</html>
