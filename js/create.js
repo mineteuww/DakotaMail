@@ -27,8 +27,10 @@
   var all = Store.all();
   if (all.length) {
     savedLine.hidden = false;
-    savedLine.innerHTML = 'You have <strong>' + all.length + '</strong> saved inbox' + (all.length > 1 ? 'es' : '') +
-      ' on this device — <a href="inbox.html">open inbox</a>.';
+    savedLine.innerHTML =
+      '<span class="saved-num">' + all.length + '</span>' +
+      '<span class="saved-text">saved inbox' + (all.length > 1 ? 'es' : '') + ' on this device</span>' +
+      '<span class="saved-cta">Open inbox →</span>';
   }
 
   function setLoading(on, text) {
