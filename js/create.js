@@ -33,7 +33,7 @@
 
   function setLoading(on, text) {
     btn.disabled = on;
-    btn.innerHTML = on ? '<span class="spin"></span> ' + (text || 'Creating…') : 'Create permanent email';
+    btn.innerHTML = on ? '<span class="spin"></span> ' + (text || 'Creating…') : 'Create permanent email →';
   }
 
   /* load domains */

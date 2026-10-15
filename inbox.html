@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inbox — DakotaMail</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M14 22h36v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22z' fill='%23052e16'/%3E%3Cpath d='M14 22l18 14 18-14' fill='none' stroke='%2386efac' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
+  <div class="aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
   <header class="topbar">
     <button class="btn btn-icon btn-ghost hamburger" id="menuBtn" aria-label="Open inbox list">☰</button>
     <a class="brand" href="inbox.html">
@@ -36,21 +41,26 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
         <h2>Your inboxes</h2>
-        <a class="btn btn-sm btn-primary" href="index.html">+ Add</a>
+        <span class="count-badge" id="inboxCount">0</span>
       </div>
       <div class="account-list" id="accountList"></div>
+      <div class="account-list" style="flex:none;padding-top:0">
+        <a class="add-inbox" href="index.html"><span class="plus">+</span> New inbox</a>
+      </div>
       <div class="sidebar-foot">
-        <div class="hint" style="text-align:center">Inboxes are saved on this device.<br>Click a name to switch — ✎ to rename.</div>
+        <div class="hint">Inboxes are saved on this device — click one to switch, ✎ to rename.</div>
       </div>
     </aside>
 
     <section class="main-pane">
       <div class="mail-head">
         <button class="addr-pill" id="addrPill" title="Copy address">
-          <span id="addrText">—</span> <span style="color:var(--accent)">⧉</span>
+          <span id="addrText">—</span> <span class="copy-ic">⧉</span>
         </button>
-        <input class="search" id="searchInput" type="search" placeholder="Search subject or sender…">
-        <span class="hint" id="pollInfo" style="margin:0"></span>
+        <span class="live-pill" id="livePill"><span class="radar"></span> <span id="liveLabel">Syncing…</span></span>
+        <div class="search-wrap">
+          <input class="search" id="searchInput" type="search" placeholder="Search subject or sender…">
+        </div>
       </div>
 
       <div class="banner" id="authBanner">
@@ -71,6 +81,7 @@
   <div class="overlay" id="overlay"></div>
 
   <aside class="viewer" id="viewer" aria-hidden="true">
+    <div class="viewer-grip"></div>
     <div class="viewer-head">
       <button class="btn btn-icon btn-ghost" id="closeViewer" aria-label="Close message">←</button>
       <div class="title">
@@ -79,8 +90,11 @@
       </div>
     </div>
     <div class="code-banner" id="codeBanner" hidden>
-      <span class="code" id="codeText"></span>
-      <button class="btn btn-sm btn-primary" id="copyCode">Copy code</button>
+      <div>
+        <div class="code-label">Verification code</div>
+        <div class="code" id="codeText"></div>
+      </div>
+      <button class="btn btn-primary" id="copyCode">Copy code</button>
     </div>
     <div class="viewer-body" id="vBody"></div>
     <div class="viewer-foot">

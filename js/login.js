@@ -59,7 +59,7 @@
       setTimeout(function () { window.location.href = 'inbox.html'; }, 350);
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Sign in';
+      btn.textContent = 'Sign in →';
       UI.toast(Api.friendly(err), 'err');
     }
   });

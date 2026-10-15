@@ -1,4 +1,4 @@
-/* DakotaMail — inbox app */
+/* DakotaMail — inbox app (diff-rendered list, big switcher cards) */
 (function () {
   'use strict';
 
@@ -15,11 +15,14 @@
     selectedId: null,
     currentDetail: null,
     busy: false,
-    lastAuthError: false
+    lastAuthError: false,
+    sig: '',
+    seenIds: {}
   };
 
   var els = {
     accountList: document.getElementById('accountList'),
+    inboxCount: document.getElementById('inboxCount'),
     addrText: document.getElementById('addrText'),
     addrPill: document.getElementById('addrPill'),
     msgList: document.getElementById('msgList'),
@@ -29,7 +32,8 @@
     prev: document.getElementById('prevPage'),
     next: document.getElementById('nextPage'),
     refresh: document.getElementById('refreshBtn'),
-    pollInfo: document.getElementById('pollInfo'),
+    livePill: document.getElementById('livePill'),
+    liveLabel: document.getElementById('liveLabel'),
     sidebar: document.getElementById('sidebar'),
     menuBtn: document.getElementById('menuBtn'),
     overlay: document.getElementById('overlay'),
@@ -49,12 +53,29 @@
     Store.setTheme(Store.theme() === 'dark' ? 'light' : 'dark');
   });
 
+  function initials(label, address) {
+    var src = String(label || address || '?').trim();
+    var words = src.split(/[\s._-]+/).filter(Boolean);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return src.slice(0, 2).toUpperCase();
+  }
+
+  function setLive(text) {
+    if (els.liveLabel) els.liveLabel.textContent = text;
+  }
+
   /* ---------- accounts sidebar ---------- */
   function renderAccounts() {
     var list = Store.all();
     els.accountList.innerHTML = '';
+    if (els.inboxCount) els.inboxCount.textContent = String(list.length);
+
     list.forEach(function (acc) {
       var item = UI.el('div', 'account-item' + (acc.address === account.address ? ' active' : ''));
+
+      var avatar = UI.el('div', 'acc-avatar', initials(acc.label, acc.address));
+      var body = UI.el('div', 'acc-body');
+
       var labelRow = UI.el('div', 'label');
       labelRow.appendChild(document.createTextNode(acc.label || Store.defaultLabel(acc.address)));
       var edit = UI.el('button', 'edit-label', '✎');
@@ -63,7 +84,7 @@
         e.stopPropagation();
         var name = await UI.prompt({
           title: 'Name this inbox',
-          message: 'This text appears under each address so you can tell them apart.',
+          message: 'This text appears in your inbox list so you can tell them apart.',
           value: acc.label || '',
           placeholder: 'e.g. Steam signups',
           okText: 'Save name'
@@ -76,12 +97,16 @@
         }
       });
       labelRow.appendChild(edit);
-      var addr = UI.el('div', 'addr', acc.address);
-      item.appendChild(labelRow);
-      item.appendChild(addr);
-      item.addEventListener('click', function () {
-        switchAccount(acc.address);
-      });
+
+      body.appendChild(labelRow);
+      body.appendChild(UI.el('div', 'addr', acc.address));
+
+      var arrow = UI.el('div', 'acc-arrow', '›');
+
+      item.appendChild(avatar);
+      item.appendChild(body);
+      item.appendChild(arrow);
+      item.addEventListener('click', function () { switchAccount(acc.address); });
       els.accountList.appendChild(item);
     });
   }
@@ -98,7 +123,10 @@
     state.selectedId = null;
     state.currentDetail = null;
     state.filter = '';
+    state.sig = '';
+    state.seenIds = {};
     els.search.value = '';
+    els.msgList.scrollTop = 0;
     closeViewer();
     els.sidebar.classList.remove('open');
     els.overlay.classList.remove('show');
@@ -116,9 +144,6 @@
   /* ---------- account menu ---------- */
   function toggleMenu(show) {
     els.acctMenu.hidden = show === undefined ? !els.acctMenu.hidden : !show;
-    if (!els.acctMenu.hidden && !els.acctMenu.dataset.animated) {
-      els.acctMenu.dataset.animated = '1';
-    }
   }
 
   els.acctBtn.addEventListener('click', function (e) {
@@ -173,6 +198,8 @@
     var next = Store.active();
     if (!next) { window.location.replace('login.html'); return; }
     account = next;
+    state.sig = '';
+    state.seenIds = {};
     renderAccounts();
     renderHeader();
     loadMessages(true);
@@ -199,6 +226,8 @@
       UI.toast('Mailbox deleted');
       if (!next) { window.location.replace('index.html'); return; }
       account = next;
+      state.sig = '';
+      state.seenIds = {};
       renderAccounts();
       renderHeader();
       loadMessages(true);
@@ -209,12 +238,13 @@
 
   els.addrPill.addEventListener('click', function () { UI.copy(account.address, 'Address'); });
 
-  /* ---------- messages ---------- */
+  /* ---------- auth ---------- */
   function authFailed() {
     state.lastAuthError = true;
     els.authBanner.classList.add('show');
     document.getElementById('authBannerText').textContent =
       'Could not authenticate ' + account.address + ' — sign in again to keep reading.';
+    setLive('Error');
   }
 
   function authOk() {
@@ -249,6 +279,7 @@
     }
   }
 
+  /* ---------- message list (diff render — no flicker) ---------- */
   function filtered() {
     var q = state.filter.trim().toLowerCase();
     if (!q) return state.messages;
@@ -256,42 +287,90 @@
       var from = (m.from && (m.from.name || m.from.address)) || '';
       return (m.subject || '').toLowerCase().indexOf(q) >= 0 ||
              from.toLowerCase().indexOf(q) >= 0 ||
-             (m.from && m.from.address || '').toLowerCase().indexOf(q) >= 0;
+             ((m.from && m.from.address) || '').toLowerCase().indexOf(q) >= 0;
     });
+  }
+
+  function signature(msgs) {
+    var parts = [];
+    for (var i = 0; i < msgs.length; i++) parts.push(msgs[i].id + (msgs[i].seen ? 'r' : 'u'));
+    return parts.join(',') + '#' + state.total + '#' + state.page;
+  }
+
+  function updateTimes() {
+    var rows = els.msgList.querySelectorAll('.msg-row');
+    for (var i = 0; i < rows.length; i++) {
+      var id = rows[i].dataset.id;
+      var m = null;
+      for (var j = 0; j < state.messages.length; j++) {
+        if (state.messages[j].id === id) { m = state.messages[j]; break; }
+      }
+      var t = m && rows[i].querySelector('.time');
+      if (t && m) t.textContent = UI.timeAgo(m.createdAt);
+    }
   }
 
   function renderList() {
     var msgs = filtered();
+    var scrollTop = els.msgList.scrollTop;
     els.msgList.innerHTML = '';
 
     if (!msgs.length) {
       var empty = UI.el('div', 'empty');
       var box = UI.el('div');
-      box.appendChild(UI.el('div', 'big', state.filter ? '🔍' : '📭'));
-      box.appendChild(UI.el('div', null, state.filter ? 'No messages match your search.' : 'Inbox is empty'));
-      var wait = UI.el('div', 'waiting');
-      if (!state.filter) {
+
+      var rings = UI.el('div', 'radar-rings');
+      rings.appendChild(UI.el('span'));
+      rings.appendChild(UI.el('span'));
+      rings.appendChild(UI.el('span'));
+      var core = UI.el('span', 'core', state.filter ? '⌕' : '✉');
+      rings.appendChild(core);
+      box.appendChild(rings);
+
+      if (state.filter) {
+        box.appendChild(UI.el('h3', null, 'No matches'));
+        box.appendChild(UI.el('p', null, 'No messages match "' + state.filter + '". Try a different word.'));
+      } else {
+        box.appendChild(UI.el('h3', null, 'Listening for mail'));
+        box.appendChild(UI.el('p', null, 'New messages will appear here automatically — usually within seconds of arriving.'));
+        var wait = UI.el('div', 'waiting');
         wait.appendChild(UI.el('span', 'pulse-dot'));
-        wait.appendChild(document.createTextNode('Listening for new mail…'));
+        wait.appendChild(document.createTextNode('Checking every 3 seconds'));
         box.appendChild(wait);
       }
       empty.appendChild(box);
       els.msgList.appendChild(empty);
     } else {
       msgs.forEach(function (m) {
-        var row = UI.el('div', 'msg-row' + (m.seen ? '' : ' unread') + (m.id === state.selectedId ? ' selected' : ''));
-        row.appendChild(UI.el('div', 'dot'));
+        var isNew = !state.seenIds[m.id];
+        state.seenIds[m.id] = true;
+
+        var row = UI.el('div', 'msg-row' +
+          (m.seen ? '' : ' unread') +
+          (m.id === state.selectedId ? ' selected' : '') +
+          (isNew ? ' enter' : ''));
+        row.dataset.id = m.id;
+
+        var fromName = (m.from && (m.from.name || m.from.address)) || 'Unknown sender';
+        row.appendChild(UI.el('div', 'msg-avatar', initials(fromName, '')));
+
         var mid = UI.el('div');
-        mid.appendChild(UI.el('div', 'from', (m.from && (m.from.name || m.from.address)) || 'Unknown sender'));
+        var fromRow = UI.el('div', 'from');
+        if (!m.seen) fromRow.appendChild(UI.el('span', 'dot'));
+        fromRow.appendChild(document.createTextNode(fromName));
+        mid.appendChild(fromRow);
         mid.appendChild(UI.el('div', 'subj', m.subject || '(no subject)'));
         var to = (m.to && m.to[0] && m.to[0].address) || account.address;
-        mid.appendChild(UI.el('div', 'meta', 'to ' + to));
+        mid.appendChild(UI.el('div', 'meta', '→ ' + to));
         row.appendChild(mid);
+
         row.appendChild(UI.el('div', 'time', UI.timeAgo(m.createdAt)));
         row.addEventListener('click', function () { openMessage(m.id); });
         els.msgList.appendChild(row);
       });
     }
+
+    els.msgList.scrollTop = scrollTop;
 
     var perPage = 30;
     if (state.total > perPage) {
@@ -307,25 +386,32 @@
   async function loadMessages(showSpinner) {
     if (state.busy) return;
     state.busy = true;
-    if (showSpinner) els.pollInfo.textContent = 'Loading…';
+    if (showSpinner) setLive('Syncing…');
     try {
       var data = await withAuth(function (token) { return Api.listMessages(token, state.page); });
       authOk();
-      state.messages = (data && data['hydra:member']) || [];
-      state.total = (data && data['hydra:totalItems']) || state.messages.length;
-      els.pollInfo.textContent = 'updated ' + UI.timeAgo(new Date().toISOString());
-      renderList();
-    } catch (err) {
-      if (err && err.status !== 401) {
-        els.pollInfo.textContent = '';
-        if (err.status === 429) { /* silent */ }
+      var msgs = (data && data['hydra:member']) || [];
+      var total = (data && data['hydra:totalItems']) || msgs.length;
+
+      state.messages = msgs;
+      state.total = total;
+      setLive('Live');
+
+      var sig = signature(msgs);
+      if (sig !== state.sig) {
+        state.sig = sig;
+        renderList();
+      } else {
+        updateTimes();
       }
+    } catch (err) {
+      if (err && err.status !== 401) setLive('Retrying…');
     } finally {
       state.busy = false;
     }
   }
 
-  /* polling — only while the tab is visible */
+  /* polling — only while the tab is visible, never overlapping */
   setInterval(function () {
     if (document.visibilityState === 'visible') loadMessages(false);
   }, 3000);
@@ -335,9 +421,21 @@
   });
 
   els.refresh.addEventListener('click', function () { loadMessages(true); UI.toast('Inbox refreshed'); });
-  els.prev.addEventListener('click', function () { if (state.page > 1) { state.page--; loadMessages(true); } });
-  els.next.addEventListener('click', function () { state.page++; loadMessages(true); });
-  els.search.addEventListener('input', function () { state.filter = els.search.value; renderList(); });
+  els.prev.addEventListener('click', function () {
+    if (state.page > 1) { state.page--; state.sig = ''; els.msgList.scrollTop = 0; loadMessages(true); }
+  });
+  els.next.addEventListener('click', function () {
+    state.page++; state.sig = ''; els.msgList.scrollTop = 0; loadMessages(true);
+  });
+
+  var searchTimer = null;
+  els.search.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      state.filter = els.search.value;
+      renderList();
+    }, 120);
+  });
 
   /* ---------- viewer ---------- */
   function openViewer() {
@@ -456,6 +554,7 @@
       var m = state.messages.find(function (x) { return x.id === id; });
       if (m && !m.seen) {
         m.seen = true;
+        state.sig = signature(state.messages);
         renderList();
         Api.markSeen(account.token, id).catch(function () {});
       }
@@ -463,6 +562,7 @@
       if (err && (err.status === 404 || err.status === 410)) {
         els.vSubject.textContent = 'Message unavailable';
         els.vBody.appendChild(UI.el('pre', null, 'This message was removed upstream.'));
+        state.sig = '';
         loadMessages(true);
       } else {
         els.vSubject.textContent = 'Error';
@@ -498,6 +598,7 @@
     try {
       await withAuth(function (token) { return Api.deleteMessage(token, state.currentDetail.id); });
       UI.toast('Message deleted');
+      state.sig = '';
       closeViewer();
       loadMessages(true);
     } catch (err) {

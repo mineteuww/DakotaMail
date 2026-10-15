@@ -6,9 +6,14 @@
   <title>DakotaMail — Permanent email in seconds</title>
   <meta name="description" content="DakotaMail lets you create permanent email addresses powered by DuckMail. Pick a name, choose a domain, set a password — done.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M14 22h36v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22z' fill='%23052e16'/%3E%3Cpath d='M14 22l18 14 18-14' fill='none' stroke='%2386efac' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
+  <div class="aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="logo">D</span>
@@ -20,57 +25,73 @@
   </header>
 
   <main class="hero">
-    <div class="hero-head">
-      <h1>Your <em>permanent</em> inbox,<br>ready in seconds</h1>
-      <p>Create a permanent email address with the password you choose. Multiple inboxes, always saved on this device — leave, come back, and everything is still there.</p>
-      <div class="chips">
-        <span class="chip">● Never expires</span>
-        <span class="chip">● Your own password</span>
-        <span class="chip">● Multiple inboxes</span>
-        <span class="chip">● One-click code copy</span>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>An inbox that<br><em>never dies.</em></h1>
+        <p>Create permanent email addresses with the password you choose. Stack up as many as you want — they stay saved on this device, and you can switch between them instantly.</p>
+        <div class="chips">
+          <span class="chip">∞ Never expires</span>
+          <span class="chip">🔑 Your own password</span>
+          <span class="chip">⧉ One-click code copy</span>
+        </div>
+        <div class="feature-list" style="margin-top:22px">
+          <div class="feature">
+            <div class="ficon">∞</div>
+            <div class="ftext"><b>Permanent by default</b><span>Every mailbox is created with zero expiry — it's yours forever.</span></div>
+          </div>
+          <div class="feature">
+            <div class="ficon">⧉</div>
+            <div class="ftext"><b>Verification codes, one tap</b><span>Codes are detected in every message and copied with a single click.</span></div>
+          </div>
+          <div class="feature">
+            <div class="ficon">◈</div>
+            <div class="ftext"><b>Multiple named inboxes</b><span>Label each one — "Steam", "Work", "Spam shield" — and jump between them.</span></div>
+          </div>
+        </div>
       </div>
+
+      <section class="form-card">
+        <h2>Create your inbox</h2>
+        <p class="sub">Takes about five seconds. No signup forms.</p>
+        <form id="createForm" autocomplete="off">
+          <div class="field">
+            <label for="label">Inbox name</label>
+            <input class="input" id="label" name="label" type="text" maxlength="40" placeholder="e.g. Steam signups, Work, Spam shield">
+            <div class="hint">Shows in your inbox list so you can tell them apart. Optional.</div>
+          </div>
+
+          <div class="field">
+            <label for="username">Email address</label>
+            <div class="input-wrap">
+              <input class="input" id="username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,}" placeholder="coolname" required>
+              <select class="input" id="domain" name="domain" required>
+                <option value="">Loading domains…</option>
+              </select>
+            </div>
+            <div class="hint" id="addrHint">Letters, numbers, dots, dashes and underscores — at least 3 characters.</div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="reveal-wrap">
+              <input class="input" id="password" name="password" type="password" minlength="6" maxlength="72" placeholder="At least 6 characters" required>
+              <button type="button" class="eye" id="eyeBtn" aria-label="Show password">👁</button>
+            </div>
+            <div class="hint">You choose the password — it's the only way back into this inbox. Keep it safe.</div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block" id="createBtn" type="submit">Create permanent email →</button>
+        </form>
+
+        <div class="divider">or</div>
+        <a class="btn btn-ghost btn-block" href="login.html">Sign in to an existing inbox</a>
+        <div class="saved-bar" id="savedLine" hidden></div>
+      </section>
     </div>
-
-    <section class="card form-card">
-      <form id="createForm" autocomplete="off">
-        <div class="field">
-          <label for="label">Inbox name</label>
-          <input class="input" id="label" name="label" type="text" maxlength="40" placeholder="e.g. Steam signups, Work, Spam shield">
-          <div class="hint">Shows under each email so you can tell your inboxes apart. Optional.</div>
-        </div>
-
-        <div class="field">
-          <label for="username">Email address</label>
-          <div class="input-wrap">
-            <input class="input" id="username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,}" placeholder="coolname" required>
-            <select class="input" id="domain" name="domain" required style="max-width: 46%;">
-              <option value="">Loading domains…</option>
-            </select>
-          </div>
-          <div class="hint" id="addrHint">Letters, numbers, dots, dashes and underscores — at least 3 characters.</div>
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <div class="reveal-wrap">
-            <input class="input" id="password" name="password" type="password" minlength="6" maxlength="72" placeholder="At least 6 characters" required>
-            <button type="button" class="eye" id="eyeBtn" aria-label="Show password">👁</button>
-          </div>
-          <div class="hint">You choose the password — it's the only way back into this inbox. Keep it safe.</div>
-        </div>
-
-        <button class="btn btn-primary btn-block" id="createBtn" type="submit">Create permanent email</button>
-        <div class="hint" style="text-align:center;margin-top:12px">This mailbox never expires (expiresIn: 0).</div>
-      </form>
-
-      <div class="divider">or</div>
-      <a class="btn btn-ghost btn-block" href="login.html">Sign in to an existing inbox</a>
-      <p class="alt-line" id="savedLine" hidden></p>
-    </section>
 
     <p class="foot-note">
       Powered by the <a href="https://duckmail.sbs" target="_blank" rel="noopener">DuckMail</a> API.<br>
-      Inboxes are stored in your browser (localStorage) — clearing site data removes them, but the mailboxes themselves stay alive on DuckMail.
+      Inboxes are stored in your browser — clearing site data removes the saved logins, but the mailboxes stay alive.
     </p>
   </main>
 

@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in — DakotaMail</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Cpath d='M14 22h36v22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V22z' fill='%23052e16'/%3E%3Cpath d='M14 22l18 14 18-14' fill='none' stroke='%2386efac' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
+  <div class="aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="logo">D</span>
@@ -18,13 +23,13 @@
     <a class="btn btn-ghost" href="index.html">Create email</a>
   </header>
 
-  <main class="hero">
-    <div class="hero-head">
-      <h1>Welcome <em>back</em></h1>
-      <p>Sign in with your DakotaMail address and password. Your session and inbox stay saved on this device.</p>
+  <main class="hero" style="max-width:520px">
+    <div class="hero-copy" style="text-align:center;margin-bottom:26px">
+      <h1 style="font-size:clamp(2rem,5vw,2.8rem)">Welcome <em>back.</em></h1>
+      <p style="color:var(--muted)">Sign in with your DakotaMail address and password. Everything stays saved on this device.</p>
     </div>
 
-    <section class="card form-card">
+    <section class="form-card">
       <form id="loginForm" autocomplete="off">
         <div class="field">
           <label for="address">Email address</label>
@@ -38,10 +43,10 @@
           </div>
         </div>
         <div class="field">
-          <label for="label">Inbox name <span style="text-transform:none;font-weight:500">(optional)</span></label>
+          <label for="label">Inbox name <span style="text-transform:none;font-weight:500;letter-spacing:0">(optional)</span></label>
           <input class="input" id="label" type="text" maxlength="40" placeholder="How you want to label this inbox">
         </div>
-        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Sign in</button>
+        <button class="btn btn-primary btn-lg btn-block" id="loginBtn" type="submit">Sign in →</button>
       </form>
       <div class="divider">or</div>
       <a class="btn btn-ghost btn-block" href="index.html">Create a new permanent email</a>
